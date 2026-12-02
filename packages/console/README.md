@@ -50,9 +50,13 @@ VITE_BACKEND_URL=https://api.formstr.app npm run dev
 ## Production build
 
 ```bash
-VITE_BACKEND_URL=https://<formstr-backend-host> npm run build
+npm run build
 ```
 
-`VITE_BACKEND_URL` defaults to `https://api.formstr.app` for local dev. The
-proxy serves `packages/console/dist` for all extension-less paths; an explicit hash
-route (`/<sha256>`) is registered first so blob reads are never shadowed.
+Deployments do not bake the backend origin. The blossom proxy serves
+`/console-config.js` from its runtime `FORMSTR_BACKEND_URL`, and `src/api.ts`
+resolves `window.__BLOSSOM_CONSOLE_CONFIG__.backendUrl` → `VITE_BACKEND_URL` →
+the default. `VITE_BACKEND_URL` remains a local-dev fallback
+(`https://api.formstr.app`). The proxy serves `packages/console/dist` for all
+extension-less paths; an explicit hash route (`/<sha256>`) is registered first
+so blob reads are never shadowed.

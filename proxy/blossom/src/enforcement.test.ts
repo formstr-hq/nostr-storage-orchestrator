@@ -510,3 +510,21 @@ test("internal entitlement write rejects a tampered payload", async () => {
   assert.equal(res.status, 401);
   serviceAccountEnabled = null;
 });
+
+test("serves the console runtime config from FORMSTR_BACKEND_URL", async () => {
+  process.env["FORMSTR_BACKEND_URL"] = "https://api.stg.example";
+  try {
+    const res = await fetch(`${base}/console-config.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type") ?? "", /javascript/);
+    const body = await res.text();
+    const config = JSON.parse(
+      body
+        .replace(/^window\.__BLOSSOM_CONSOLE_CONFIG__ = /, "")
+        .replace(/;\s*$/, ""),
+    );
+    assert.deepEqual(config, { backendUrl: "https://api.stg.example" });
+  } finally {
+    process.env["FORMSTR_BACKEND_URL"] = "";
+  }
+});

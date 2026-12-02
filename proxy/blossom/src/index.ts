@@ -933,6 +933,17 @@ app.post("/internal/purge/:npub", requireInternalRole, async (req, res) => {
 // directly instead; the API routes above are unaffected either way.
 const consoleDist = new URL("../../../packages/console/dist", import.meta.url)
   .pathname;
+
+// Runtime config for the console SPA, derived from this process's environment.
+// Served before the static handler so a built-in file cannot shadow it.
+app.get("/console-config.js", (_req, res) => {
+  const backendUrl = process.env.FORMSTR_BACKEND_URL?.trim();
+  const config = backendUrl ? { backendUrl } : {};
+  res
+    .type("application/javascript")
+    .send(`window.__BLOSSOM_CONSOLE_CONFIG__ = ${JSON.stringify(config)};\n`);
+});
+
 app.use(express.static(consoleDist, { index: "index.html" }));
 // The explicit hash route is registered above; this fallback only sees
 // non-API, extension-less paths, so client-side routes work without

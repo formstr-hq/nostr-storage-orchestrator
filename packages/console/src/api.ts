@@ -13,9 +13,32 @@ import type {
   UserStatus,
 } from "./types";
 
+/** Runtime config served by the blossom proxy (/console-config.js). */
+interface BlossomConsoleRuntimeConfig {
+  backendUrl?: string;
+}
+
+declare global {
+  interface Window {
+    __BLOSSOM_CONSOLE_CONFIG__?: BlossomConsoleRuntimeConfig;
+  }
+}
+
+const runtimeConfig =
+  typeof window === "object"
+    ? (window.__BLOSSOM_CONSOLE_CONFIG__ ?? {})
+    : {};
+
+const value = (candidate: unknown): string | undefined =>
+  typeof candidate === "string" && candidate.trim() !== ""
+    ? candidate
+    : undefined;
+
 /** Same origin in production; overridable for local dev split origins. */
 export const BACKEND_URL: string =
-  (import.meta.env.VITE_BACKEND_URL as string | undefined) ?? "https://api.formstr.app";
+  value(runtimeConfig.backendUrl) ??
+  value(import.meta.env.VITE_BACKEND_URL) ??
+  "https://api.formstr.app";
 export const BLOSSOM_URL: string =
   (import.meta.env.VITE_BLOSSOM_URL as string | undefined) ?? "";
 
