@@ -44,7 +44,7 @@ jobs:
             context: .
             dockerfile: control-plane-backend/Dockerfile
           - image: nso-pg-gateway
-            context: .
+            context: pg-gateway
             dockerfile: pg-gateway/Dockerfile
     steps:
       - uses: actions/checkout@v4
