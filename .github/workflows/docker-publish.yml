@@ -7,7 +7,7 @@ name: Docker publish
 
 on:
   push:
-    branches: [dev, main, master, ci-cd-test]
+    branches: [dev, main, master]
   workflow_dispatch:
 
 permissions:
